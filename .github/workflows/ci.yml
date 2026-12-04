@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package + test extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+
+      - name: Run tests
+        run: pytest -q
+
+      - name: Run full pipeline on toy data
+        run: sc-atlas run --config configs/pipeline_config.yaml
+
+      - name: Verify outputs
+        run: |
+          ls figures
+          test -f figures/01_qc_metrics.png
+          test -f figures/02_umap_unintegrated.png
+          test -f figures/03_umap_integration_comparison.png
+          test -f figures/04_marker_dotplot.png
+          test -f figures/05_annotation_agreement.png
+          test -f figures/06_volcano_pseudobulk.png
+          test -f figures/integration_benchmark.csv

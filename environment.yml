@@ -1,0 +1,36 @@
+name: sc-immune-atlas
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  # Tier 1 — core (validated against scanpy 1.12.6 / anndata 0.13.4)
+  - numpy>=1.26,<3.0
+  - scipy>=1.12
+  - pandas>=2.2,<4.0
+  - anndata>=0.10,<0.14
+  - scanpy>=1.12,<1.13
+  - python-igraph>=0.11
+  - leidenalg>=0.10
+  - scikit-misc>=0.5
+  - scikit-learn>=1.4
+  - matplotlib>=3.8
+  - seaborn>=0.13
+  - pyyaml>=6.0
+  - typer>=0.12
+  - pytest>=8
+  - pip
+  - pip:
+      # Tier 2 — integration extras
+      - harmonypy>=0.1.0,<0.2
+      # Tier 3 (light) — pseudobulk DE
+      - pydeseq2>=0.4,<0.8
+      # NOTE (Windows users): scib-metrics is jax-based and often impractical on
+      # native Windows; the pipeline degrades to a warning and continues. Use
+      # WSL, this conda env on Linux/macOS, or the Docker image for the full
+      # stack. Uncomment to opt in:
+      # - scib-metrics>=0.4
+      # Tier 3 — heavy/optional (guarded; large downloads / network):
+      # - scvi-tools>=1.1,<2
+      # - gseapy>=1.1
+      # - celltypist>=1.1.5

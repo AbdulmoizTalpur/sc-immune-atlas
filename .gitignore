@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# Logs
+*.log
+
+# Tooling / IDE
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Runtime outputs — data is never committed
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Figures ARE committed artifacts (embedded in the README).
+figures/*
+!figures/*.png
+!figures/*.csv
+!figures/.gitkeep
+
+# The toy dataset IS committed (data/toy_pbmc.h5ad) — do not ignore it.
+
+# Jupyter
+.ipynb_checkpoints/

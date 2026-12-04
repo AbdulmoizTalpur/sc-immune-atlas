@@ -1,0 +1,54 @@
+# sc-immune-atlas pipeline configuration
+random_seed: 42
+
+data:
+  source: "toy"                      # "toy" | "cxg"
+  toy_path: "data/toy_pbmc.h5ad"
+  raw_path: "data/raw/pbmc.h5ad"     # used when source == "cxg"
+  backed: true                       # cxg only: load in backed mode then subsample to memory
+  donors: null                       # explicit donor_id list; null = all donors present
+  n_donors: null                     # if donors is null: keep first n_donors by sorted donor_id
+  n_cells_per_donor: 2500            # stratified subsample per donor; null = keep all
+
+qc:
+  min_cells_per_gene: 10
+  nmads_log: 5.0                      # MAD multiplier for log1p_total_counts / log1p_n_genes_by_counts
+  nmads_mt: 3.0                       # MAD multiplier for pct_counts_mt
+  mt_hard_cap: 0.15                  # hard cap: pct_counts_mt > 0.15 always fails (15–20% band, 15% chosen)
+  run_scrublet: true                 # uses scanpy's built-in sc.pp.scrublet (no extra dependency)
+  scrublet_expected_rate: null       # null = scrublet auto threshold
+
+integration:
+  n_hvgs: 3000
+  n_pcs: 30
+  n_neighbors: 15
+  target_sum: 10000.0
+  run_scvi: false                    # true only where scvi-tools is installed (heavy; off for CPU CI)
+  scvi_max_epochs: 100
+  scvi_n_latent: 30
+  run_benchmark: true                # scib-metrics; gracefully skipped if import missing
+
+annotation:
+  resolutions: [0.4, 0.8, 1.2]
+  markers: [CD3D, CD4, CD8A, NKG7, GNLY, MS4A1, CD79A, CD14, FCGR3A, FCER1A, PPBP]
+  run_celltypist: false              # downloads model; off for CI
+  celltypist_model: "Immune_All_Low.pkl"
+
+de:
+  target_cell_type: "Monocyte"       # must exist in obs.cell_type
+  group_case: "disease"              # disease label value
+  group_control: "healthy"            # healthy label value
+  min_cells_per_donor: 20           # pseudobulk min cells per (donor_id, cell_type)
+  covariates: ["sex", "age"]         # added to design only if present in donor-level metadata
+  fdr_max: 0.05
+  lfc_threshold: 1.0
+
+enrichment:
+  run_enrichment: true               # gseapy enrichr needs network; skips gracefully if absent/offline
+  libraries: ["MSigDB_Hallmark_2020", "Reactome_2022"]
+  up_only: true                      # enrich up-regulated DEGs only
+
+paths:
+  figures_dir: "figures"
+  processed_dir: "data/processed"
+  processed_file: "atlas_processed.h5ad"

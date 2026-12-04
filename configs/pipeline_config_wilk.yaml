@@ -1,0 +1,54 @@
+# sc-immune-atlas pipeline configuration — Wilk et al. 2021 PBMC (CZ CELLxGENE b99d7006)
+random_seed: 42
+
+data:
+  source: "cxg"                      # "toy" | "cxg"
+  toy_path: "data/toy_pbmc.h5ad"
+  raw_path: "data/raw/pbmc.h5ad"     # used when source == "cxg"
+  backed: true                       # cxg only: load in backed mode then subsample to memory
+  donors: null                       # explicit donor_id list; null = all donors present
+  n_donors: null                     # if donors is null: keep first n_donors by sorted donor_id
+  n_cells_per_donor: 1600            # stratified subsample per donor; 13 donors -> ~20.8k cells
+
+qc:
+  min_cells_per_gene: 20             # raised from 10: seurat_v3 loess in donor C6 is singular on ultra-sparse genes
+  nmads_log: 5.0                      # MAD multiplier for log1p_total_counts / log1p_n_genes_by_counts
+  nmads_mt: 3.0                       # MAD multiplier for pct_counts_mt
+  mt_hard_cap: 0.15                  # hard cap: pct_counts_mt > 0.15 always fails (15–20% band, 15% chosen)
+  run_scrublet: true                 # uses scanpy's built-in sc.pp.scrublet (no extra dependency)
+  scrublet_expected_rate: null       # null = scrublet auto threshold
+
+integration:
+  n_hvgs: 3000
+  n_pcs: 30
+  n_neighbors: 15
+  target_sum: 10000.0
+  run_scvi: false                    # true only where scvi-tools is installed (heavy; off for CPU CI)
+  scvi_max_epochs: 100
+  scvi_n_latent: 30
+  run_benchmark: true                # scib-metrics; gracefully skipped if import missing
+
+annotation:
+  resolutions: [0.4, 0.8, 1.2]
+  markers: [CD3D, CD4, CD8A, NKG7, GNLY, MS4A1, CD79A, CD14, FCGR3A, FCER1A, PPBP]
+  run_celltypist: false              # downloads model; off for CI
+  celltypist_model: "Immune_All_Low.pkl"
+
+de:
+  target_cell_type: "classical monocyte"   # Wilk CELLxGENE cell_type label (largest monocyte class)
+  group_case: "COVID-19"             # disease label value in this dataset
+  group_control: "normal"            # control label value in this dataset
+  min_cells_per_donor: 20           # pseudobulk min cells per (donor_id, cell_type)
+  covariates: ["sex"]               # age absent in obs; sex is donor-level and fully populated
+  fdr_max: 0.05
+  lfc_threshold: 1.0
+
+enrichment:
+  run_enrichment: true               # gseapy enrichr needs network; skips gracefully if absent/offline
+  libraries: ["MSigDB_Hallmark_2020", "Reactome_2022"]
+  up_only: true                      # enrich up-regulated DEGs only
+
+paths:
+  figures_dir: "figures"
+  processed_dir: "data/processed"
+  processed_file: "wilk_processed.h5ad"
